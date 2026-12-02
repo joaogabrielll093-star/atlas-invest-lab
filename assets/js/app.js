@@ -97,6 +97,7 @@
     if (bed && !$('.guil', bed)) bed.insertAdjacentHTML('afterbegin', chart.guilloche(5));
     renderHero();
     renderMacro();
+    renderFocus();
     const groups = { fx: '#g-fx', br: '#g-br', world: '#g-world', crypto: '#g-crypto' };
     for (const [g, sel] of Object.entries(groups)) {
       const list = Object.values(M.assets).filter((a) => a.group === g && a.key !== 'USDBRL');
@@ -294,7 +295,11 @@
     }
     const card = (k, v, d, title) => `<div class="m" title="${esc(title || '')}"><div class="k">${k}</div><div class="numeral v">${v}</div><div class="d">${d}</div></div>`;
     const items = [];
-    if (m.selic) items.push(card('Selic (meta)', fmt.pct(m.selic.value, 2, false) + ' <small>a.a.</small>', `desde ${fmt.dateBR(m.selic.since)}`, 'Meta da taxa Selic definida pelo Copom'));
+    if (m.selic) {
+      // "vigente até" vem da data futura da série SGS 432 (próximo Copom); não é horário de atualização.
+      const until = m.selic.until ? `<br>vigente até ${fmt.dateBR(m.selic.until)} (próximo Copom)` : '';
+      items.push(card('Selic (meta)', fmt.pct(m.selic.value, 2, false) + ' <small>a.a.</small>', `desde ${fmt.dateBR(m.selic.since)}${until}`, 'Meta da taxa Selic definida pelo Copom'));
+    }
     if (m.cdi) items.push(card('CDI', fmt.pct(m.cdi.value, 2, false) + ' <small>a.a.</small>', `em ${fmt.dateBR(m.cdi.date)}`, 'CDI anualizado (base 252)'));
     if (m.ipca) items.push(card('IPCA do mês', `<span class="${m.ipca.value > 0 ? '' : 'up'}">${fmt.pct(m.ipca.value, 2)}</span>`, `ref. ${monthBR(m.ipca.date)}`));
     if (m.ipca12) items.push(card('IPCA 12 meses', fmt.pct(m.ipca12.value, 2, false), `até ${monthBR(m.ipca12.date)}`));
@@ -318,6 +323,28 @@
         yFormat: (v) => fmt.num(v, 1) + '%', tooltipFormat: (v) => fmt.num(v, 2) + '%', ariaLabel: 'Selic e IPCA 12 meses',
       });
     }
+  }
+
+  function renderFocus() {
+    const f = M.focus;
+    const host = $('#focus-grid'), note = $('#focus-note');
+    if (!host) return;
+    if (!f) {
+      note.textContent = 'Banco Central do Brasil';
+      host.innerHTML = loading && !M.sources.focus.ok ? '<div class="skeleton"></div>'.repeat(2) : '<p class="empty">Expectativas do Focus indisponíveis no momento.</p>';
+      return;
+    }
+    const fmtFocus = (x) => {
+      if (x.key === 'cambio') return fmt.money(x.value, 'BRL', 2);
+      return fmt.pct(x.value, 2, false);
+    };
+    const titles = { ipca: 'IPCA acumulado no ano', selic: 'Meta Selic no fim do ano', cambio: 'Dólar (R$/US$) no fim do ano', pib: 'Crescimento do PIB no ano' };
+    host.innerHTML = f.items.map((x) => {
+      // Todo número com fonte e horário: se as coletas diferirem, cada indicador mostra a sua.
+      const d = x.value == null ? 'sem dado' : f.sameDate ? `mediana p/ ${esc(x.year)}` : `coleta ${fmt.dateBR(x.date)}`;
+      return `<div class="f" title="${esc(titles[x.key] + ' · mediana do Focus')}"><div class="k">${esc(x.label)}</div><div class="numeral v">${x.value == null ? '<span class="d">indisponível</span>' : fmtFocus(x)}</div><div class="d">${d}</div></div>`;
+    }).join('');
+    note.textContent = `Banco Central · coleta de ${fmt.dateBR(f.date)}`;
   }
 
   // ------------------------------------------------------------------ análise

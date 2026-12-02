@@ -21,6 +21,11 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   `analista-de-investimentos`, `estrategista-de-negocios`, `desenvolvedor`, `revisor-de-qualidade`, com política de
   autonomia (o que fazem sozinhos e o que pede confirmação). Radar do dia por tarefa agendada às 4h52 (Brasília).
 
+- **2026-12-02 · v2.2.0 — Selic "vigente até" e Expectativas do Focus** (cache `atlas-v2.2.0`): a Selic mostra
+  até quando a meta vale (data futura da SGS 432, próximo Copom); bloco "Expectativas do mercado (Focus)" com as
+  medianas do ano (IPCA, Selic, Câmbio, PIB) direto da Olinda (CORS liberado) e a data da coleta. Snapshot
+  passou a gravar `macro.selic.until`; cache e snapshot antigos continuam lidos.
+
 ## Em andamento
 - Nada.
 
@@ -29,4 +34,11 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
 - Rodar `/impeccable doctor`: o hook de design do impeccable não está instalado no projeto.
 - Validar o câmbio ao vivo da AwesomeAPI no aparelho do usuário (no IP da nuvem a cota estava esgotada).
 - Testar o visual novo direto no endereço publicado e num iPhone físico.
+- Snapshot como reserva do Focus (hoje, sem a Olinda e sem cache, o bloco mostra "indisponível").
+- Quando só algumas séries do SGS falham, o painel usa o cache parcial e não cai no snapshot para a série que
+  faltou (visto em 2026-12-02: falhas intermitentes de rede fizeram a Selic sumir numa carga sem cache).
 - Primeira tela no iPhone SE (375×667): o seletor fica abaixo da barra de abas até rolar.
+- Revisão da v2.2.0 (itens menores): (1) Focus vindo do cache não avisa "dados salvos" (`fetchedAt` calculado e não
+  usado em `renderFocus`); (2) com cache da v2.1 sem `selicUntil`, o "vigente até" do snapshot é ignorado até a
+  próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
+  mais alto que os vizinhos.

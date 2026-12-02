@@ -108,17 +108,19 @@ function brDateToISO(s) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
-async function bcb(code, sinceDays) {
+async function bcb(code, sinceDays, aheadDays = 0) {
   const end = new Date();
   const start = new Date(end.getTime() - sinceDays * 86400000);
+  const final = new Date(end.getTime() + aheadDays * 86400000); // a série 432 só traz o futuro se pedido
   const fmt = (d) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
-  const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${fmt(start)}&dataFinal=${fmt(end)}`;
+  const url = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${code}/dados?formato=json&dataInicial=${fmt(start)}&dataFinal=${fmt(final)}`;
   const j = await getJSON(url);
   const today = end.toISOString().slice(0, 10);
-  return j
-    .map((r) => [brDateToISO(r.data), Number(r.valor)])
-    .filter(([dt, v]) => dt <= today && Number.isFinite(v)) // a série 432 traz datas futuras (meta vigente)
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const rows = j.map((r) => [brDateToISO(r.data), Number(r.valor)]).filter(([, v]) => Number.isFinite(v));
+  // A série 432 traz datas futuras: a mais distante é até quando a meta vale (próximo Copom).
+  const until = rows.reduce((mx, [dt]) => (dt > today && (!mx || dt > mx) ? dt : mx), null);
+  const series = rows.filter(([dt]) => dt <= today).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  return { series, until };
 }
 
 async function main() {
@@ -131,7 +133,11 @@ async function main() {
 
   const spans = { selic: 800, cdi: 400, ipca: 800, ipca12: 800, ptaxUsd: 760, ptaxEur: 760 };
   await Promise.all(Object.entries(BCB).map(async ([key, code]) => {
-    try { out.macro[key] = { code, source: 'Banco Central (SGS)', series: await bcb(code, spans[key]) }; }
+    try {
+      const { series, until } = await bcb(code, spans[key], key === 'selic' ? 120 : 0);
+      out.macro[key] = { code, source: 'Banco Central (SGS)', series };
+      if (key === 'selic' && until) out.macro[key].until = until; // campo novo, opcional (leitores antigos ignoram)
+    }
     catch (e) { out.errors.push(`bcb ${key}: ${e.message}`); }
   }));
 

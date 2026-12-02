@@ -7,6 +7,15 @@ Contrato do produto. Atualize sempre que um requisito mudar ou for descoberto (c
   com conversão aproximada em R$). Macro: Selic meta (SGS 432), CDI (4389), IPCA mensal (433),
   IPCA 12 meses (13522), PTAX dólar (1) e euro (21619). Juro real = (1+Selic)/(1+IPCA12) − 1.
 - A série 432 traz datas futuras: filtrar `data <= hoje`. A série 4389 vem em ordem decrescente: ordenar.
+- (2026-12-02) Selic "vigente até": a série 432 só devolve o futuro se `dataFinal` passar de hoje, por isso
+  ela é pedida com 120 dias à frente. A data futura mais distante vira `macro.selic.until` (cache
+  `bcb.selicUntil`; snapshot `macro.selic.until`, campo opcional) e só aparece se ainda for > hoje, como
+  "vigente até dd/mm/aaaa (próximo Copom)". Nunca entra na série nem em selo/horário de atualização.
+- (2026-12-02) Expectativas do Focus: mediana anual do ano corrente de IPCA, Selic, Câmbio e PIB Total, da
+  API Olinda (`ExpectativasMercadoAnuais`, `baseCalculo eq 0`, `$orderby=Data desc`, `$top=1`; cada
+  parâmetro com `encodeURIComponent`). A Olinda tem CORS: busca direta no navegador, cache `focus` em
+  `atlas.cache.v1`, atualizada a cada 1 h. Fonte e horário exibidos = "Banco Central · coleta de dd/mm/aaaa"
+  (campo `Data` da coleta). Sem dado: "indisponível". Medianas de outro ano no cache não são exibidas.
 - Cada cotação carrega fonte, horário e tipo. Selos (`freshness()` em `assets/js/data.js`):
   Ao vivo; Atraso ~N min; Fechamento; PTAX oficial; Desatualizado (snapshot com mais de 3 h);
   Último dado válido (fonte ao vivo velha); Indisponível.
