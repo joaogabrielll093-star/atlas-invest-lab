@@ -14,6 +14,9 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   Revisão independente concluída com "ship". `PRODUCT.md`, `DESIGN.md` e `.impeccable/` adicionados.
   e2e passou a 39 verificações.
 - **2026-11-25 · CLAUDE.md como índice modular** (skill `claude-md-index`): `docs/` e `.claude/rules/`.
+- **2026-12-02 · Agente `gerente-de-projetos`** (`.claude/agents/`): o mesmo arquivo em todos os projetos, chamado no
+  início e no fim de cada sessão pelo `CLAUDE.md`; confere Regras Absolutas, atualiza `docs/state.md` e `docs/roadmap.md`,
+  revisa todos os projetos (inclusive a versão no ar) e cria projetos novos no mesmo formato. Revisão semanal por tarefa agendada.
 
 ## Em andamento
 - Nada.
