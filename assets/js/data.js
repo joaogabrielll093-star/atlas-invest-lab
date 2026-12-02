@@ -6,6 +6,7 @@
  *  - AwesomeAPI: câmbio comercial em tempo quase real (USD, EUR, GBP). Chave opcional.
  *  - Binance (data-api.binance.vision, dados públicos): BTC e ETH ao vivo e histórico diário.
  *  - CoinGecko: reserva para BTC/ETH caso a Binance falhe.
+ *  - Banco Central (Olinda): medianas anuais do boletim Focus — direto do navegador (CORS liberado).
  *  - Snapshot próprio (data/market.json): gerado no servidor pelo GitHub Actions a partir do
  *    Yahoo Finance (Ibovespa, S&P 500, Nasdaq, Dow Jones, câmbio e cripto, com histórico OHLC).
  *    O Yahoo não permite acesso direto pelo navegador (sem CORS), por isso o snapshot.
@@ -35,7 +36,8 @@
   const BY_KEY = Object.fromEntries(ASSETS.map((a) => [a.key, a]));
 
   const BCB_SERIES = {
-    selic: { code: 432, days: 800, label: 'Selic (meta)' },
+    // ahead: pede dias à frente para receber a data futura da meta vigente (próximo Copom).
+    selic: { code: 432, days: 800, ahead: 120, label: 'Selic (meta)' },
     cdi: { code: 4389, days: 400, label: 'CDI' },
     ipca: { code: 433, days: 800, label: 'IPCA mensal' },
     ipca12: { code: 13522, days: 800, label: 'IPCA 12 meses' },
@@ -50,9 +52,10 @@
     binance: { label: 'Cripto ao vivo (Binance)', ok: null, at: null, error: null },
     gecko: { label: 'Cripto reserva (CoinGecko)', ok: null, at: null, error: null },
     bcb: { label: 'Indicadores (Banco Central – SGS)', ok: null, at: null, error: null },
+    focus: { label: 'Expectativas (Banco Central – Focus)', ok: null, at: null, error: null },
   };
 
-  const cache = Object.assign({ snapshot: null, awesome: null, binance: null, binanceHist: null, gecko: null, bcb: null }, store.get(CACHE_KEY, {}));
+  const cache = Object.assign({ snapshot: null, awesome: null, binance: null, binanceHist: null, gecko: null, bcb: null, focus: null }, store.get(CACHE_KEY, {}));
   let saveTimer = null;
   function persist() {
     clearTimeout(saveTimer);
@@ -151,23 +154,72 @@
     const fmt = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     const today = Atlas.fmt.todayISO();
     const results = {};
-    let fails = 0, lastErr = null;
+    let fails = 0, lastErr = null, selicUntil = null;
     await Promise.all(Object.entries(BCB_SERIES).map(async ([key, cfg]) => {
       try {
         const start = new Date(end.getTime() - cfg.days * 86400000);
-        const j = await fetchJSON(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${cfg.code}/dados?formato=json&dataInicial=${fmt(start)}&dataFinal=${fmt(end)}`, { timeout: 20000 });
+        const final = new Date(end.getTime() + (cfg.ahead || 0) * 86400000);
+        const j = await fetchJSON(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${cfg.code}/dados?formato=json&dataInicial=${fmt(start)}&dataFinal=${fmt(final)}`, { timeout: 20000 });
         if (!Array.isArray(j)) throw new Error('resposta inválida');
-        results[key] = j.map((r) => [brToISO(r.data), Number(r.valor)])
-          .filter(([d, v]) => d <= today && Number.isFinite(v)) // a série da meta Selic traz datas futuras
-          .sort((a, b) => (a[0] < b[0] ? -1 : 1));
+        const rows = j.map((r) => [brToISO(r.data), Number(r.valor)]).filter(([, v]) => Number.isFinite(v));
+        // A série da meta Selic traz datas futuras: a mais distante é até quando a meta atual vale
+        // (próximo Copom). Ela nunca entra na série nem vira horário de atualização.
+        if (key === 'selic') selicUntil = rows.reduce((mx, [d]) => (d > today && (!mx || d > mx) ? d : mx), null);
+        results[key] = rows.filter(([d]) => d <= today).sort((a, b) => (a[0] < b[0] ? -1 : 1));
       } catch (e) { fails++; lastErr = e; }
     }));
     if (Object.keys(results).length) {
-      cache.bcb = { at: new Date().toISOString(), data: Object.assign({}, cache.bcb && cache.bcb.data, results) };
+      const prevUntil = cache.bcb ? cache.bcb.selicUntil || null : null;
+      cache.bcb = {
+        at: new Date().toISOString(), data: Object.assign({}, cache.bcb && cache.bcb.data, results),
+        selicUntil: results.selic ? selicUntil : prevUntil, // caches antigos não têm o campo
+      };
       persist();
     }
     if (fails === 0) mark('bcb', true);
     else mark('bcb', false, new Error(`${fails} série(s) indisponível(is): ${lastErr && lastErr.message}`));
+  }
+
+  // Boletim Focus: mediana anual do ano corrente, base de cálculo 0 (últimos 30 dias).
+  const FOCUS = [
+    { key: 'ipca', indicador: 'IPCA', label: 'IPCA' },
+    { key: 'selic', indicador: 'Selic', label: 'Selic' },
+    { key: 'cambio', indicador: 'Câmbio', label: 'Câmbio' },
+    { key: 'pib', indicador: 'PIB Total', label: 'PIB' },
+  ];
+  const OLINDA = 'https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais';
+  function focusURL(indicador, year) {
+    // Cada parâmetro OData codificado à parte: filtro com espaço/aspas/acento sem codificar dá "URI malformada".
+    const q = {
+      $top: '1',
+      $format: 'json',
+      $orderby: 'Data desc',
+      $filter: `Indicador eq '${indicador}' and DataReferencia eq '${year}' and baseCalculo eq 0`,
+      $select: 'Indicador,Data,DataReferencia,Mediana,numeroRespondentes',
+    };
+    return OLINDA + '?' + Object.entries(q).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  }
+  async function loadFocus() {
+    const year = Atlas.fmt.todayISO().slice(0, 4);
+    const results = {};
+    let fails = 0, lastErr = null;
+    await Promise.all(FOCUS.map(async (f) => {
+      try {
+        const j = await fetchJSON(focusURL(f.indicador, year), { timeout: 20000 });
+        const r = j && Array.isArray(j.value) && j.value[0];
+        const v = r ? Number(r.Mediana) : NaN;
+        if (!r || !Number.isFinite(v) || !/^\d{4}-\d{2}-\d{2}$/.test(r.Data)) throw new Error('sem dado para ' + year);
+        results[f.key] = { value: v, date: r.Data, year: String(r.DataReferencia), n: r.numeroRespondentes ?? null };
+      } catch (e) { fails++; lastErr = e; }
+    }));
+    if (Object.keys(results).length) {
+      // Ano novo: descarta as medianas do ano anterior que ficaram no cache.
+      const prev = cache.focus && cache.focus.year === year ? cache.focus.data : {};
+      cache.focus = { at: new Date().toISOString(), year, data: Object.assign({}, prev, results) };
+      persist();
+    }
+    if (fails === 0) mark('focus', true);
+    else mark('focus', false, new Error(`${fails} indicador(es) indisponível(is): ${lastErr && lastErr.message}`));
   }
 
   // ---------------- Montagem do modelo exibido ----------------
@@ -288,6 +340,8 @@
     const src = (cache.bcb && cache.bcb.data) || (cache.snapshot && cache.snapshot.data.macro && Object.fromEntries(
       Object.entries(cache.snapshot.data.macro).map(([k, v]) => [k, v.series])));
     const at = cache.bcb ? cache.bcb.at : (cache.snapshot && cache.snapshot.data.generatedAt);
+    const snapSelic = cache.snapshot && cache.snapshot.data.macro && cache.snapshot.data.macro.selic;
+    const until = cache.bcb ? cache.bcb.selicUntil : snapSelic && snapSelic.until; // snapshot antigo: sem o campo
     if (!src) return null;
     const pick = (k) => {
       const s = src[k]; const l = lastOf(s);
@@ -300,8 +354,19 @@
       const s = m.selic.series; let i = s.length - 1;
       while (i > 0 && s[i - 1][1] === m.selic.value) i--;
       m.selic.since = s[i][0];
+      // Vigente até: só vale se ainda estiver no futuro (dado guardado pode ter passado).
+      if (until && typeof until === 'string' && until > Atlas.fmt.todayISO()) m.selic.until = until;
     }
     return m;
+  }
+
+  function buildFocus() {
+    const c = cache.focus;
+    if (!c || !c.data || c.year !== Atlas.fmt.todayISO().slice(0, 4)) return null;
+    const items = FOCUS.map((f) => (c.data[f.key] ? Object.assign({ key: f.key, label: f.label }, c.data[f.key]) : { key: f.key, label: f.label, value: null }));
+    const dates = items.filter((x) => x.value != null).map((x) => x.date).sort();
+    if (!dates.length) return null;
+    return { year: c.year, items, date: dates[dates.length - 1], sameDate: dates[0] === dates[dates.length - 1], fetchedAt: c.at };
   }
 
   function model() {
@@ -310,19 +375,20 @@
     const assets = {};
     for (const meta of ASSETS) assets[meta.key] = meta.key === 'USDBRL' ? usd : buildAsset(meta, usdbrl);
     return {
-      assets, macro: buildMacro(), sources: SOURCES,
+      assets, macro: buildMacro(), focus: buildFocus(), sources: SOURCES,
       snapshotAt: cache.snapshot ? cache.snapshot.data.generatedAt : null,
       hasAnyData: !!(cache.snapshot || cache.awesome || cache.binance || cache.bcb || cache.gecko),
     };
   }
 
   // ---------------- Agendamento ----------------
-  const last = { live: 0, snapshot: 0, bcb: 0, hist: 0 };
+  const last = { live: 0, snapshot: 0, bcb: 0, hist: 0, focus: 0 };
   async function refresh({ force = false, token = '' } = {}) {
     const now = Date.now();
     const jobs = [];
     if (force || now - last.snapshot > 5 * 60000) { last.snapshot = now; jobs.push(loadSnapshot()); }
     if (force || now - last.bcb > 60 * 60000) { last.bcb = now; jobs.push(loadBCB()); }
+    if (force || now - last.focus > 60 * 60000) { last.focus = now; jobs.push(loadFocus()); }
     if (force || now - last.hist > 30 * 60000) { last.hist = now; jobs.push(loadBinanceHistory()); }
     last.live = now;
     if (canTry('awesome', force)) jobs.push(loadAwesome(token));
