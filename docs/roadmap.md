@@ -38,3 +38,7 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
 - Quando só algumas séries do SGS falham, o painel usa o cache parcial e não cai no snapshot para a série que
   faltou (visto em 2026-12-02: falhas intermitentes de rede fizeram a Selic sumir numa carga sem cache).
 - Primeira tela no iPhone SE (375×667): o seletor fica abaixo da barra de abas até rolar.
+- Revisão da v2.2.0 (itens menores): (1) Focus vindo do cache não avisa "dados salvos" (`fetchedAt` calculado e não
+  usado em `renderFocus`); (2) com cache da v2.1 sem `selicUntil`, o "vigente até" do snapshot é ignorado até a
+  próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
+  mais alto que os vizinhos.
