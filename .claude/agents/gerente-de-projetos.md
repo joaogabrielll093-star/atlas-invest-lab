@@ -13,6 +13,7 @@ de agentes: você acompanha, confere, organiza e consolida, para que nada se per
 |---|---|---|---|
 | TaskFlow (PWA de tarefas) | `joaogabrielll093-star/taskflow` | https://joaogabrielll093-star.github.io/taskflow/ | `main` (o dono sobe arquivos por upload) |
 | Atlas Invest Lab (painel financeiro) | `joaogabrielll093-star/atlas-invest-lab` | https://joaogabrielll093-star.github.io/atlas-invest-lab/ | `claude/atlas-invest-prompt-5jzy99` (padrão), deploy pelo GitHub Actions |
+| Vitrine Rápida (sites para MEI de serviços) | `joaogabrielll093-star/vitrine-rapida` (privado) | — (demos fictícias; clientes em Cloudflare Pages, não GitHub Pages) | `main` |
 
 Projeto novo criado? Acrescente uma linha nesta tabela, neste arquivo, em **todos** os repositórios que o têm.
 
