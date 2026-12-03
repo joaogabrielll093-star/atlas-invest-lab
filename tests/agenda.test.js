@@ -52,3 +52,15 @@ test('aviso de atualização quando a agenda está no fim', () => {
   assert.equal(ag.needsUpdate('2027-11-01'), true);
   assert.equal(ag.needsUpdate('2026-12-03', []), true);
 });
+
+test('horário do Fed em Brasília conforme o horário de verão dos EUA', () => {
+  assert.equal(ag.usDST('2026-12-09'), false);
+  assert.equal(ag.usDST('2027-03-17'), true);  // DST começa em 14/03/2027
+  assert.equal(ag.usDST('2027-03-13'), false);
+  assert.equal(ag.usDST('2027-11-17'), false); // DST acaba em 07/11/2027
+  assert.match(ag.EVENTS.find((e) => e.kind === 'fed' && e.date === '2026-12-09').time, /16h de Brasília/);
+});
+
+test('datas de 2027 não conferidas na fonte oficial ficam a confirmar', () => {
+  assert.ok(ag.EVENTS.filter((e) => e.date >= '2027-01-01').every((e) => e.status === 'a-confirmar'));
+});

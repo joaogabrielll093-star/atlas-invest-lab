@@ -26,10 +26,12 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   medianas do ano (IPCA, Selic, Câmbio, PIB) direto da Olinda (CORS liberado) e a data da coleta. Snapshot
   passou a gravar `macro.selic.until`; cache e snapshot antigos continuam lidos.
 
+- **2026-12-03 · v2.3.0/2.3.1 — agenda "Próximas datas"** (ideia A do Radar, aprovada e publicada pelo dono): cartão em
+  "Juros e inflação" com Copom, Fed (horário de Brasília), IPCA, IPCA-15 e Focus; 5 próximas datas com fonte e status;
+  datas de 2027 e IPCA de 11/12 como "a confirmar" (vieram de resumos de busca). Revisão: 1 grave e 2 menores corrigidos.
+
 ## Em andamento
-- **v2.3.0 — agenda "Próximas datas"** (aprovada pelo dono em 2026-12-03, ideia A do Radar): cartão no canteiro
-  "Juros e inflação" com Copom, Fed, IPCA, IPCA-15 e Focus. No branch de trabalho; falta o OK do dono para publicar.
-  Datas de 2027 e IPCA vieram de resumos de busca (sites oficiais bloqueados nesta rede): conferir no BCB, Fed e IBGE.
+- Nada.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
@@ -46,3 +48,4 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   mais alto que os vizinhos.
 - Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
 - Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B) e alerta de cripto ±5% em 24 h (C).
+- Agenda (revisão, menores): o Fed de 2027 tem só 7 decisões na lista (sem dezembro), conferir na fonte; evento do dia segue "hoje" depois do comunicado (poderia virar "já saiu"); sem link para a fonte na tela.

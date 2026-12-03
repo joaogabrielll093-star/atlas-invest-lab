@@ -9,7 +9,7 @@
   const AG = window.AtlasAgenda;
   const { $, $$, esc, toast } = dom;
 
-  const VERSION = '2.3.0';
+  const VERSION = '2.3.1';
   const SETTINGS_KEY = 'atlas.settings.v1';
   const settings = Object.assign({ refreshSec: 60, token: '' }, store.get(SETTINGS_KEY, {}));
   const ui = Object.assign({ heroRange: 63, period: 0, anKey: 'USDBRL', anRange: 126, ema9: true, ema21: true, btAsset: 'USDBRL' }, store.get('atlas.ui.v1', {}));
