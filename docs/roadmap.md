@@ -29,10 +29,11 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
 - **2026-12-03 · v2.3.0/2.3.1 — agenda "Próximas datas"** (ideia A do Radar, aprovada e publicada pelo dono): cartão em
   "Juros e inflação" com Copom, Fed (horário de Brasília), IPCA, IPCA-15 e Focus; 5 próximas datas com fonte e status;
   datas de 2027 e IPCA de 11/12 como "a confirmar" (vieram de resumos de busca). Revisão: 1 grave e 2 menores corrigidos.
+- **2026-12-03 · v2.4.0 — alerta de cripto ±5% em 24 h** (ideia C do Radar, aprovada e publicada pelo dono): aviso no
+  canteiro "Criptomoedas" só com cotação ao vivo, com fonte e horário; leitor de tela anuncia só quando o alerta muda.
 
 ## Em andamento
-- **v2.4.0 — alerta de cripto ±5% em 24 h** (ideia C do Radar, aprovada em 2026-12-03): no branch de trabalho,
-  `npm test` 36/36 e e2e 41/41; falta o OK do dono para publicar.
+- Nada.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
