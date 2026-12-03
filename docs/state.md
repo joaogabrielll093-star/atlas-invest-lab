@@ -3,7 +3,7 @@
 **Última atualização:** 2026-12-03
 
 ## Task em Andamento
-Nenhuma. v2.3.1 (agenda "Próximas datas") publicada no branch `claude/atlas-invest-prompt-5jzy99` com o OK do dono
+Nenhuma. v2.4.0 (alerta de cripto ±5% em 24 h) e v2.3.1 (agenda "Próximas datas") publicadas no branch `claude/atlas-invest-prompt-5jzy99` com o OK do dono
 (PR #4 e PR de correção da revisão). `npm test` 35/35 e e2e 40/40.
 
 ## Arquivos Modificados
@@ -17,5 +17,4 @@ Nenhuma. v2.3.1 (agenda "Próximas datas") publicada no branch `claude/atlas-inv
 - Sem link para a fonte na tela: link pequeno dentro do texto não teria alvo de toque de 44 px.
 
 ## Próximo Passo
-Conferir as datas "a confirmar" na fonte oficial; acrescentar o calendário do IBGE de 2027 quando sair. Ideias B (IPCA-15)
-e C (alerta cripto ±5%) aguardam o dono.
+Conferir as datas "a confirmar" na fonte oficial; acrescentar o calendário do IBGE de 2027 quando sair. Ideia B (IPCA-15) aguarda o dono.

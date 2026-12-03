@@ -67,3 +67,19 @@ test('changeOver', () => {
   close(ind.changeOver([100, 110, 121], 2), 21);
   assert.equal(ind.changeOver([1], 5), null);
 });
+
+test('bigMoves: só cripto ao vivo com variação de 24 h acima do limite', () => {
+  const mk = (key, pct, over = {}) => ({ key, name: key, group: 'crypto', fresh: { level: 'live' }, quote: { changePct: pct, changeLabel: '24 h' }, ...over });
+  const list = [
+    mk('BTC', -6.7),
+    mk('ETH', 4.99),
+    mk('SOL', 5),
+    mk('OLD', -9, { fresh: { level: 'stale' } }),
+    mk('DAY', 8, { quote: { changePct: 8, changeLabel: 'dia (UTC)' } }),
+    { key: 'USDBRL', group: 'fx', fresh: { level: 'live' }, quote: { changePct: 7, changeLabel: '24 h' } },
+    mk('NAN', NaN),
+    null,
+  ];
+  assert.deepEqual(ind.bigMoves(list, 5).map((a) => a.key), ['BTC', 'SOL']);
+  assert.deepEqual(ind.bigMoves([], 5), []);
+});

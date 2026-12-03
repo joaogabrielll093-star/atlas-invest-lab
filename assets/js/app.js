@@ -9,7 +9,7 @@
   const AG = window.AtlasAgenda;
   const { $, $$, esc, toast } = dom;
 
-  const VERSION = '2.3.1';
+  const VERSION = '2.4.0';
   const SETTINGS_KEY = 'atlas.settings.v1';
   const settings = Object.assign({ refreshSec: 60, token: '' }, store.get(SETTINGS_KEY, {}));
   const ui = Object.assign({ heroRange: 63, period: 0, anKey: 'USDBRL', anRange: 126, ema9: true, ema21: true, btAsset: 'USDBRL' }, store.get('atlas.ui.v1', {}));
@@ -100,6 +100,7 @@
     renderMacro();
     renderFocus();
     renderAgenda();
+    renderCryptoAlert();
     const groups = { fx: '#g-fx', br: '#g-br', world: '#g-world', crypto: '#g-crypto' };
     for (const [g, sel] of Object.entries(groups)) {
       const list = Object.values(M.assets).filter((a) => a.group === g && a.key !== 'USDBRL');
@@ -347,6 +348,27 @@
       return `<div class="f" title="${esc(titles[x.key] + ' · mediana do Focus')}"><div class="k">${esc(x.label)}</div><div class="numeral v">${x.value == null ? '<span class="d">indisponível</span>' : fmtFocus(x)}</div><div class="d">${d}</div></div>`;
     }).join('');
     note.textContent = `Banco Central · coleta de ${fmt.dateBR(f.date)}`;
+  }
+
+  /** Alerta de movimento grande no cripto (±5% em 24 h, só com cotação ao vivo). Educativo, não é sinal. */
+  let alertSig = '';
+  function renderCryptoAlert() {
+    const host = $('#crypto-alert');
+    if (!host) return;
+    const moves = ind.bigMoves(Object.values(M.assets), 5);
+    // Leitor de tela: anuncia só quando muda quem está em alerta (ou a direção), não a cada atualização de 60 s.
+    const sig = moves.map((a) => a.key + (a.quote.changePct > 0 ? '+' : '-')).join(',');
+    if (sig !== alertSig) {
+      alertSig = sig;
+      $('#crypto-alert-live').textContent = moves.map((a) => `Alerta: ${a.name} ${a.quote.changePct > 0 ? 'subiu' : 'caiu'} ${fmt.pct(Math.abs(a.quote.changePct), 1, false)} em 24 horas.`).join(' ');
+    }
+    host.hidden = !moves.length;
+    if (!moves.length) { host.innerHTML = ''; return; }
+    const lines = moves.map((a) => {
+      const q = a.quote, up = q.changePct > 0;
+      return `<p class="${up ? 'up' : 'down'}">${icon(q.changePct)}<b>${esc(a.name)} ${up ? 'subiu' : 'caiu'} ${fmt.pct(Math.abs(q.changePct), 1, false)} em 24 h</b> <span class="d">${esc(q.source)} · ${esc(fmt.dateTimeBR(q.time))}</span></p>`;
+    }).join('');
+    host.innerHTML = `<div class="k">Movimento grande (5% ou mais em 24 h)</div>${lines}<p class="note-txt">Vale entender o motivo antes de qualquer decisão. Não é sinal de compra nem de venda.</p>`;
   }
 
   /** Próximas datas (Copom, Fed, IPCA, Focus). Datas fixas em agenda.js, cada uma com fonte e status. */

@@ -113,5 +113,15 @@
     return { trend, ema9: e9[i], ema21: e21[i], rsi: r[i], rsiZone, crossedAgo };
   }
 
-  return { sma, ema, rsi, annualizedVolatility, changeOver, trendReading };
+  /**
+   * Criptos com movimento grande em 24 h (|variação| >= limite, em %). Só conta cotação ao vivo
+   * (fresh.level 'live') com variação de 24 h: dado antigo ou de outro período não dispara alerta.
+   */
+  function bigMoves(assets, threshold = 5) {
+    return assets.filter((a) => a && a.group === 'crypto' && a.fresh && a.fresh.level === 'live' && a.quote
+      && a.quote.changeLabel === '24 h' && Number.isFinite(a.quote.changePct) && Math.abs(a.quote.changePct) >= threshold)
+      .sort((x, y) => Math.abs(y.quote.changePct) - Math.abs(x.quote.changePct));
+  }
+
+  return { sma, ema, rsi, annualizedVolatility, changeOver, trendReading, bigMoves };
 });
