@@ -1,24 +1,21 @@
 # Estado da Sessão
 
-**Última atualização:** 2026-12-02
+**Última atualização:** 2026-12-03
 
 ## Task em Andamento
-Nenhuma. Entregue no branch `claude/project-management-agent-d9i83k` (sem PR nem merge): v2.2.0 com Selic
-"vigente até" (próximo Copom) e bloco "Expectativas do mercado (Focus)". Falta a revisão do
-`revisor-de-qualidade` e o dono decidir o merge no branch publicado `claude/atlas-invest-prompt-5jzy99`.
+Nenhuma. v2.3.1 (agenda "Próximas datas") publicada no branch `claude/atlas-invest-prompt-5jzy99` com o OK do dono
+(PR #4 e PR de correção da revisão). `npm test` 35/35 e e2e 40/40.
 
 ## Arquivos Modificados
-- `assets/js/data.js` (Selic pedida 120 dias à frente, `selicUntil`, fonte `focus`, `loadFocus`, `buildFocus`)
-- `assets/js/app.js` (`renderFocus`, linha "vigente até" no cartão da Selic)
-- `index.html` (seção `#focus` no canteiro "Juros e inflação"), `assets/css/app.css` (`.focus*`)
-- `scripts/fetch-market.mjs` (grava `macro.selic.until`), `sw.js` (`atlas-v2.2.0`)
-- `docs/requirements.md`, `docs/roadmap.md`, `docs/state.md`
+- `assets/js/agenda.js` (novo: datas, `upcoming`, `nextFocus`, `needsUpdate`, `usDST`), `tests/agenda.test.js` (novo)
+- `assets/js/app.js` (`renderAgenda`, VERSION 2.3.1), `index.html` (seção `#agenda`, script), `assets/css/app.css` (`.agenda-list`)
+- `sw.js` (`atlas-v2.3.1`, `agenda.js` no SHELL), `tests/e2e/smoke.cjs` (teste 1c), `docs/`
 
 ## Decisões Tomadas (ainda não documentadas)
-- O Radar do dia é entregue na sessão do Claude Code que a tarefa agendada acorda (não fica salvo no repositório).
-- Focus fica só no navegador (Olinda respondeu com `Access-Control-Allow-Origin` no Chromium via Playwright);
-  o `data/market.json` do repositório não foi regenerado (o workflow gera; o formato antigo continua lido).
+- Sites oficiais (bcb.gov.br, federalreserve.gov, ibge.gov.br) bloqueados na rede da equipe: datas de 2027 e do IPCA
+  vieram de resumos de busca e estão "a confirmar". Ao conferir, troque o status em `agenda.js` e o `UPDATED`.
+- Sem link para a fonte na tela: link pequeno dentro do texto não teria alvo de toque de 44 px.
 
 ## Próximo Passo
-Revisão do `revisor-de-qualidade`; depois, com o OK do dono, merge no branch publicado. Ver Backlog em
-`docs/roadmap.md` (snapshot como reserva do Focus; cache parcial do SGS).
+Conferir as datas "a confirmar" na fonte oficial; acrescentar o calendário do IBGE de 2027 quando sair. Ideias B (IPCA-15)
+e C (alerta cripto ±5%) aguardam o dono.
