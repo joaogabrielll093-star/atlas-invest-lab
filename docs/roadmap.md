@@ -31,10 +31,11 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   datas de 2027 e IPCA de 11/12 como "a confirmar" (vieram de resumos de busca). Revisão: 1 grave e 2 menores corrigidos.
 - **2026-12-03 · v2.4.0 — alerta de cripto ±5% em 24 h** (ideia C do Radar, aprovada e publicada pelo dono): aviso no
   canteiro "Criptomoedas" só com cotação ao vivo, com fonte e horário; leitor de tela anuncia só quando o alerta muda.
+- **2026-12-03 · v2.5.0 — cartão IPCA-15 (prévia da inflação)** (ideia B do Radar, aprovada e publicada pelo dono): SGS 7478
+  no navegador e no snapshot; acumulado de 12 meses calculado (`accum12m`, sem estimar mês faltante); e2e confere o cartão.
 
 ## Em andamento
-- **v2.5.0 — cartão IPCA-15 (prévia da inflação)** (ideia B do Radar, aprovada em 2026-12-03): no branch de trabalho;
-  falta o OK do dono para publicar.
+- Nada.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
