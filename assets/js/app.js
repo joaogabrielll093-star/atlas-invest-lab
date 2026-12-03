@@ -351,10 +351,17 @@
   }
 
   /** Alerta de movimento grande no cripto (±5% em 24 h, só com cotação ao vivo). Educativo, não é sinal. */
+  let alertSig = '';
   function renderCryptoAlert() {
     const host = $('#crypto-alert');
     if (!host) return;
     const moves = ind.bigMoves(Object.values(M.assets), 5);
+    // Leitor de tela: anuncia só quando muda quem está em alerta (ou a direção), não a cada atualização de 60 s.
+    const sig = moves.map((a) => a.key + (a.quote.changePct > 0 ? '+' : '-')).join(',');
+    if (sig !== alertSig) {
+      alertSig = sig;
+      $('#crypto-alert-live').textContent = moves.map((a) => `Alerta: ${a.name} ${a.quote.changePct > 0 ? 'subiu' : 'caiu'} ${fmt.pct(Math.abs(a.quote.changePct), 1, false)} em 24 horas.`).join(' ');
+    }
     host.hidden = !moves.length;
     if (!moves.length) { host.innerHTML = ''; return; }
     const lines = moves.map((a) => {
