@@ -41,6 +41,7 @@
     cdi: { code: 4389, days: 400, label: 'CDI' },
     ipca: { code: 433, days: 800, label: 'IPCA mensal' },
     ipca12: { code: 13522, days: 800, label: 'IPCA 12 meses' },
+    ipca15: { code: 7478, days: 500, label: 'IPCA-15 mensal' },
     ptaxUsd: { code: 1, days: 760, label: 'PTAX dólar' },
     ptaxEur: { code: 21619, days: 760, label: 'PTAX euro' },
   };
@@ -347,7 +348,8 @@
       const s = src[k]; const l = lastOf(s);
       return l ? { value: l[1], date: l[0], series: s } : null;
     };
-    const m = { selic: pick('selic'), cdi: pick('cdi'), ipca: pick('ipca'), ipca12: pick('ipca12'), ptaxUsd: pick('ptaxUsd'), ptaxEur: pick('ptaxEur'), fetchedAt: at, fromSnapshot: !cache.bcb };
+    const m = { selic: pick('selic'), cdi: pick('cdi'), ipca: pick('ipca'), ipca12: pick('ipca12'), ipca15: pick('ipca15'), ptaxUsd: pick('ptaxUsd'), ptaxEur: pick('ptaxEur'), fetchedAt: at, fromSnapshot: !cache.bcb };
+    if (m.ipca15) m.ipca15.acc12 = AtlasIndicators.accum12m(m.ipca15.series);
     if (m.selic && m.ipca12) m.realRate = ((1 + m.selic.value / 100) / (1 + m.ipca12.value / 100) - 1) * 100;
     // Selic: data em que a meta atual passou a valer
     if (m.selic) {

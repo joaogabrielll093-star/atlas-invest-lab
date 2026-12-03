@@ -31,6 +31,8 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   datas de 2027 e IPCA de 11/12 como "a confirmar" (vieram de resumos de busca). Revisão: 1 grave e 2 menores corrigidos.
 - **2026-12-03 · v2.4.0 — alerta de cripto ±5% em 24 h** (ideia C do Radar, aprovada e publicada pelo dono): aviso no
   canteiro "Criptomoedas" só com cotação ao vivo, com fonte e horário; leitor de tela anuncia só quando o alerta muda.
+- **2026-12-03 · v2.5.0 — cartão IPCA-15 (prévia da inflação)** (ideia B do Radar, aprovada e publicada pelo dono): SGS 7478
+  no navegador e no snapshot; acumulado de 12 meses calculado (`accum12m`, sem estimar mês faltante); e2e confere o cartão.
 
 ## Em andamento
 - Nada.
@@ -49,6 +51,6 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
   mais alto que os vizinhos.
 - Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
-- Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B).
 - Agenda (revisão, menores): o Fed de 2027 tem só 7 decisões na lista (sem dezembro), conferir na fonte; evento do dia segue "hoje" depois do comunicado (poderia virar "já saiu"); sem link para a fonte na tela.
 - Alerta de cripto (revisão, menor): e2e com cotação falsa para testar sempre o caminho com alerta visível.
+- e2e: o teste 2 ("Botão atualizar busca dados novamente") falha às vezes por tempo de rede (visto em 2026-12-03 com e sem as mudanças do dia); tornar a espera mais robusta.

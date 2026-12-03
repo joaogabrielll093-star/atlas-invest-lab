@@ -83,3 +83,13 @@ test('bigMoves: só cripto ao vivo com variação de 24 h acima do limite', () =
   assert.deepEqual(ind.bigMoves(list, 5).map((a) => a.key), ['BTC', 'SOL']);
   assert.deepEqual(ind.bigMoves([], 5), []);
 });
+
+test('accum12m: compõe 12 meses seguidos e recusa buraco', () => {
+  const s = Array.from({ length: 13 }, (_, i) => [`${2025 + Math.floor((i + 10) / 12)}-${String(((i + 10) % 12) + 1).padStart(2, '0')}-01`, 0.5]);
+  close(ind.accum12m(s), (Math.pow(1.005, 12) - 1) * 100);
+  assert.equal(ind.accum12m(s.slice(0, 11)), null);
+  const gap = s.slice(); gap.splice(8, 1);
+  assert.equal(ind.accum12m(gap.slice(-12)), null);
+  assert.equal(ind.accum12m(null), null);
+  close(ind.accum12m([['2025-12-01', 1], ...Array.from({ length: 11 }, (_, i) => [`2026-${String(i + 1).padStart(2, '0')}-01`, 0])]), 1);
+});

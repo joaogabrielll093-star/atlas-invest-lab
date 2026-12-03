@@ -36,6 +36,7 @@ const BCB = {
   cdi:     4389,   // CDI anualizado base 252 (% a.a.)
   ipca:    433,    // IPCA variação mensal (%)
   ipca12:  13522,  // IPCA acumulado 12 meses (%)
+  ipca15:  7478,   // IPCA-15 variação mensal (%), a prévia da inflação
   ptaxUsd: 1,      // Dólar PTAX venda (R$)
   ptaxEur: 21619,  // Euro PTAX venda (R$)
 };
@@ -131,7 +132,7 @@ async function main() {
     catch (e) { out.errors.push(`${key}: ${e.message}`); }
   }));
 
-  const spans = { selic: 800, cdi: 400, ipca: 800, ipca12: 800, ptaxUsd: 760, ptaxEur: 760 };
+  const spans = { selic: 800, cdi: 400, ipca: 800, ipca12: 800, ipca15: 500, ptaxUsd: 760, ptaxEur: 760 };
   await Promise.all(Object.entries(BCB).map(async ([key, code]) => {
     try {
       const { series, until } = await bcb(code, spans[key], key === 'selic' ? 120 : 0);

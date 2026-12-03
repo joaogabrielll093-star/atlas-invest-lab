@@ -46,6 +46,7 @@ async function waitLoaded(page) {
   check('1. Cartões de ativos com cotação', cards.length === 8 && cards.every((t) => /\d/.test(t)), cards.join(' | '));
   const macro = await page.$$eval('#macro .m', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check('1. Selic, CDI e IPCA exibidos', macro.length >= 4, macro.join(' | '));
+  check('1. IPCA-15 (prévia) com mês de referência', macro.some((t) => /IPCA-15 \(prévia\)[+−-]?\d+,\d{2}%ref\. [a-z]{3}\/\d{4}/.test(t)), macro.find((t) => /IPCA-15/.test(t)) || 'ausente');
   const agenda = await page.$$eval('#agenda-list .ev', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   const alertState = await page.evaluate(() => {
     const el = document.querySelector('#crypto-alert');
