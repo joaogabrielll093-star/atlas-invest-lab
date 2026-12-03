@@ -36,6 +36,7 @@ const BCB = {
   cdi:     4389,   // CDI anualizado base 252 (% a.a.)
   ipca:    433,    // IPCA variação mensal (%)
   ipca12:  13522,  // IPCA acumulado 12 meses (%)
+  ipca15:  7478,   // IPCA-15 variação mensal (%), a prévia da inflação
   ptaxUsd: 1,      // Dólar PTAX venda (R$)
   ptaxEur: 21619,  // Euro PTAX venda (R$)
 };

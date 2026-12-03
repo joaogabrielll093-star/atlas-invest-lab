@@ -9,7 +9,7 @@
   const AG = window.AtlasAgenda;
   const { $, $$, esc, toast } = dom;
 
-  const VERSION = '2.4.0';
+  const VERSION = '2.5.0';
   const SETTINGS_KEY = 'atlas.settings.v1';
   const settings = Object.assign({ refreshSec: 60, token: '' }, store.get(SETTINGS_KEY, {}));
   const ui = Object.assign({ heroRange: 63, period: 0, anKey: 'USDBRL', anRange: 126, ema9: true, ema21: true, btAsset: 'USDBRL' }, store.get('atlas.ui.v1', {}));
@@ -306,6 +306,11 @@
     if (m.cdi) items.push(card('CDI', fmt.pct(m.cdi.value, 2, false) + ' <small>a.a.</small>', `em ${fmt.dateBR(m.cdi.date)}`, 'CDI anualizado (base 252)'));
     if (m.ipca) items.push(card('IPCA do mês', `<span class="${m.ipca.value > 0 ? '' : 'up'}">${fmt.pct(m.ipca.value, 2)}</span>`, `ref. ${monthBR(m.ipca.date)}`));
     if (m.ipca12) items.push(card('IPCA 12 meses', fmt.pct(m.ipca12.value, 2, false), `até ${monthBR(m.ipca12.date)}`));
+    if (m.ipca15) {
+      // Prévia da inflação: sai uns 15 dias antes do IPCA do mesmo mês.
+      const acc = m.ipca15.acc12 != null ? `<br>12 meses: ${fmt.pct(m.ipca15.acc12, 2, false)}` : '';
+      items.push(card('IPCA-15 (prévia)', `<span class="${m.ipca15.value > 0 ? '' : 'up'}">${fmt.pct(m.ipca15.value, 2)}</span>`, `ref. ${monthBR(m.ipca15.date)}${acc}`, 'IPCA-15 (IBGE): prévia da inflação, coletada do dia 15 do mês anterior ao dia 15 do mês de referência. O acumulado de 12 meses é calculado aqui, compondo as variações mensais do Banco Central (SGS 7478); pode diferir do IBGE em 0,01 ponto por arredondamento.'));
+    }
     if (m.realRate != null) items.push(card('Juro real', fmt.pct(m.realRate, 2, false) + ' <small>a.a.</small>', 'Selic ÷ IPCA 12m (ex-post)', 'Aproximação: (1+Selic)/(1+IPCA 12 meses) − 1'));
     host.innerHTML = items.join('');
     $('#macro-chart-note').textContent = 'Banco Central · ' + (m.fromSnapshot ? 'cópia do servidor, ' : 'atualizado ') + fmt.dateTimeBR(m.fetchedAt);

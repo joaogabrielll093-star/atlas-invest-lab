@@ -33,7 +33,8 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   canteiro "Criptomoedas" só com cotação ao vivo, com fonte e horário; leitor de tela anuncia só quando o alerta muda.
 
 ## Em andamento
-- Nada.
+- **v2.5.0 — cartão IPCA-15 (prévia da inflação)** (ideia B do Radar, aprovada em 2026-12-03): no branch de trabalho;
+  falta o OK do dono para publicar.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
@@ -49,6 +50,5 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
   mais alto que os vizinhos.
 - Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
-- Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B).
 - Agenda (revisão, menores): o Fed de 2027 tem só 7 decisões na lista (sem dezembro), conferir na fonte; evento do dia segue "hoje" depois do comunicado (poderia virar "já saiu"); sem link para a fonte na tela.
 - Alerta de cripto (revisão, menor): e2e com cotação falsa para testar sempre o caminho com alerta visível.

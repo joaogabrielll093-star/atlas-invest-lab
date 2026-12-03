@@ -123,5 +123,18 @@
       .sort((x, y) => Math.abs(y.quote.changePct) - Math.abs(x.quote.changePct));
   }
 
-  return { sma, ema, rsi, annualizedVolatility, changeOver, trendReading, bigMoves };
+  /**
+   * Acumulado de 12 meses de uma série mensal em % ([[ 'AAAA-MM-DD', v ], ...], em ordem).
+   * Compõe os 12 últimos meses; se faltar algum mês no meio, devolve null (nunca estima).
+   */
+  function accum12m(series) {
+    if (!Array.isArray(series) || series.length < 12) return null;
+    const last = series.slice(-12);
+    const idx = ([d]) => { const [y, m] = d.split('-').map(Number); return y * 12 + m; };
+    for (let i = 1; i < 12; i++) if (idx(last[i]) - idx(last[i - 1]) !== 1) return null;
+    if (!last.every(([, v]) => Number.isFinite(v))) return null;
+    return (last.reduce((acc, [, v]) => acc * (1 + v / 100), 1) - 1) * 100;
+  }
+
+  return { sma, ema, rsi, annualizedVolatility, changeOver, trendReading, bigMoves, accum12m };
 });

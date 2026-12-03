@@ -1,7 +1,7 @@
 /* ATLAS INVEST LAB — service worker.
  * Estratégia "rede primeiro": sempre tenta buscar a versão mais nova e só usa a cópia
  * local quando está sem conexão. Requisições para APIs externas não são interceptadas. */
-const CACHE = 'atlas-v2.4.0';
+const CACHE = 'atlas-v2.5.0';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/css/app.css',

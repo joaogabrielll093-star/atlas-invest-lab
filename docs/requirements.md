@@ -35,6 +35,11 @@ Contrato do produto. Atualize sempre que um requisito mudar ou for descoberto (c
   de 24 h (Binance ou CoinGecko); snapshot ("dia (UTC)") e dado antigo não disparam. Mostra fonte e horário e diz que
   não é sinal de compra nem de venda. Só aparece com o Atlas aberto (sem notificação no celular: exigiria servidor).
 
+- (2026-12-03) IPCA-15 (prévia da inflação): série SGS 7478 (variação mensal, confere com o IBGE: nov/2026 +0,22%),
+  no navegador e no snapshot (`macro.ipca15`, campo novo e opcional). Cartão "IPCA-15 (prévia)" em "Juros e inflação"
+  com o mês de referência e o acumulado de 12 meses **calculado** (`AtlasIndicators.accum12m`, compõe os 12 últimos
+  meses; com mês faltando, não mostra). Cache antigo ou snapshot sem a série: o cartão simplesmente não aparece.
+
 ## Indicadores
 - EMA: semente = SMA dos `n` primeiros; k = 2/(n+1). RSI: Wilder (média simples inicial, depois
   suavização). Calcular no histórico completo e só depois recortar o período exibido.
