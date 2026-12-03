@@ -23,6 +23,13 @@ Contrato do produto. Atualize sempre que um requisito mudar ou for descoberto (c
   "indisponível". Fonte que falha espera 1, 2, 4… até 15 min antes de nova tentativa.
 - AwesomeAPI aceita chave opcional (`?token=`), guardada só no aparelho (Configurações).
 
+- (2026-12-03) Agenda "Próximas datas" (`assets/js/agenda.js`, puro, testado no Node): datas fixas do Copom
+  (dia da decisão, 18h30), do Fed (dia da decisão; reunião de estratégia sem decisão não entra), IPCA e IPCA-15
+  (IBGE), e o Focus calculado como a próxima segunda-feira. Mostra as 5 próximas, de hoje em diante, com fonte e
+  status: `confirmada`, `prevista` (o órgão chama de provisória) ou `a-confirmar` (a equipe não conferiu na fonte
+  oficial). Nada de data inventada: calendário ainda não publicado (ex.: IBGE de 2027) não entra. Quando faltam
+  menos de 60 dias para a última data cadastrada, o selo avisa "precisa de atualização" (a revisão semanal confere).
+
 ## Indicadores
 - EMA: semente = SMA dos `n` primeiros; k = 2/(n+1). RSI: Wilder (média simples inicial, depois
   suavização). Calcular no histórico completo e só depois recortar o período exibido.

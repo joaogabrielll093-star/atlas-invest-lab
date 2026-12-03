@@ -6,9 +6,10 @@
   const { fmt, dom, store, data, chart, journal } = window.Atlas;
   const ind = window.AtlasIndicators;
   const BT = window.AtlasBacktest;
+  const AG = window.AtlasAgenda;
   const { $, $$, esc, toast } = dom;
 
-  const VERSION = '2.1.0';
+  const VERSION = '2.3.0';
   const SETTINGS_KEY = 'atlas.settings.v1';
   const settings = Object.assign({ refreshSec: 60, token: '' }, store.get(SETTINGS_KEY, {}));
   const ui = Object.assign({ heroRange: 63, period: 0, anKey: 'USDBRL', anRange: 126, ema9: true, ema21: true, btAsset: 'USDBRL' }, store.get('atlas.ui.v1', {}));
@@ -98,6 +99,7 @@
     renderHero();
     renderMacro();
     renderFocus();
+    renderAgenda();
     const groups = { fx: '#g-fx', br: '#g-br', world: '#g-world', crypto: '#g-crypto' };
     for (const [g, sel] of Object.entries(groups)) {
       const list = Object.values(M.assets).filter((a) => a.group === g && a.key !== 'USDBRL');
@@ -345,6 +347,30 @@
       return `<div class="f" title="${esc(titles[x.key] + ' · mediana do Focus')}"><div class="k">${esc(x.label)}</div><div class="numeral v">${x.value == null ? '<span class="d">indisponível</span>' : fmtFocus(x)}</div><div class="d">${d}</div></div>`;
     }).join('');
     note.textContent = `Banco Central · coleta de ${fmt.dateBR(f.date)}`;
+  }
+
+  /** Próximas datas (Copom, Fed, IPCA, Focus). Datas fixas em agenda.js, cada uma com fonte e status. */
+  function renderAgenda() {
+    const host = $('#agenda-list'), note = $('#agenda-note');
+    if (!host || !AG) return;
+    const today = fmt.todayISO();
+    const DOW = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const STATUS = { prevista: 'data prevista', 'a-confirmar': 'data a confirmar' };
+    const list = AG.upcoming(today, 5);
+    host.innerHTML = list.map((e) => {
+      const [y, m, d] = e.date.split('-').map(Number);
+      const dow = DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      const src = AG.SRC[e.source];
+      const meet = e.start ? ` · reunião ${fmt.shortDate(e.start).slice(0, 5)} e ${fmt.shortDate(e.date).slice(0, 5)}` : '';
+      const st = STATUS[e.status] ? ` · <span class="st">${STATUS[e.status]}</span>` : '';
+      return `<li class="ev${e.days <= 1 ? ' soon' : ''}" data-kind="${esc(e.kind)}">
+        <div class="when"><span class="dd numeral">${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}</span><span class="dw">${dow}</span></div>
+        <div class="what"><b>${esc(e.title)}</b><span class="d">${esc(e.time)}${meet} · ${esc(src.label)}${st}</span></div>
+        <span class="in">${AG.whenLabel(e.days)}</span>
+      </li>`;
+    }).join('');
+    note.textContent = AG.needsUpdate(today) ? `Agenda de ${fmt.dateBR(AG.UPDATED)} · precisa de atualização` : `Agenda conferida em ${fmt.dateBR(AG.UPDATED)}`;
+    note.classList.toggle('warn', AG.needsUpdate(today));
   }
 
   // ------------------------------------------------------------------ análise
