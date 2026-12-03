@@ -46,6 +46,8 @@ async function waitLoaded(page) {
   check('1. Cartões de ativos com cotação', cards.length === 8 && cards.every((t) => /\d/.test(t)), cards.join(' | '));
   const macro = await page.$$eval('#macro .m', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check('1. Selic, CDI e IPCA exibidos', macro.length >= 4, macro.join(' | '));
+  const agenda = await page.$$eval('#agenda-list .ev', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  check('1c. Agenda mostra as próximas datas com fonte', agenda.length >= 1 && agenda.every((t) => /\d{2}\/\d{2}/.test(t) && /(Banco Central|Federal Reserve|IBGE)/.test(t)), agenda.slice(0, 3).join(' | '));
   const sources = await page.evaluate(() => Object.fromEntries(Object.entries(Atlas.data.SOURCES).map(([k, s]) => [k, s.ok === null ? 'não consultada' : s.ok ? 'ok' : 'falha: ' + s.error])));
   console.log('      fontes:', JSON.stringify(sources));
   const fresh = await page.$$eval('.fresh', (els) => els.map((e) => e.textContent));

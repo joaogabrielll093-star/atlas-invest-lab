@@ -27,7 +27,9 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   passou a gravar `macro.selic.until`; cache e snapshot antigos continuam lidos.
 
 ## Em andamento
-- Nada.
+- **v2.3.0 — agenda "Próximas datas"** (aprovada pelo dono em 2026-12-03, ideia A do Radar): cartão no canteiro
+  "Juros e inflação" com Copom, Fed, IPCA, IPCA-15 e Focus. No branch de trabalho; falta o OK do dono para publicar.
+  Datas de 2027 e IPCA vieram de resumos de busca (sites oficiais bloqueados nesta rede): conferir no BCB, Fed e IBGE.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
@@ -42,3 +44,5 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   usado em `renderFocus`); (2) com cache da v2.1 sem `selicUntil`, o "vigente até" do snapshot é ignorado até a
   próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
   mais alto que os vizinhos.
+- Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
+- Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B) e alerta de cripto ±5% em 24 h (C).
