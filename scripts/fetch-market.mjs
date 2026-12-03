@@ -132,7 +132,7 @@ async function main() {
     catch (e) { out.errors.push(`${key}: ${e.message}`); }
   }));
 
-  const spans = { selic: 800, cdi: 400, ipca: 800, ipca12: 800, ptaxUsd: 760, ptaxEur: 760 };
+  const spans = { selic: 800, cdi: 400, ipca: 800, ipca12: 800, ipca15: 500, ptaxUsd: 760, ptaxEur: 760 };
   await Promise.all(Object.entries(BCB).map(async ([key, code]) => {
     try {
       const { series, until } = await bcb(code, spans[key], key === 'selic' ? 120 : 0);

@@ -52,3 +52,4 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
 - Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
 - Agenda (revisão, menores): o Fed de 2027 tem só 7 decisões na lista (sem dezembro), conferir na fonte; evento do dia segue "hoje" depois do comunicado (poderia virar "já saiu"); sem link para a fonte na tela.
 - Alerta de cripto (revisão, menor): e2e com cotação falsa para testar sempre o caminho com alerta visível.
+- e2e: o teste 2 ("Botão atualizar busca dados novamente") falha às vezes por tempo de rede (visto em 2026-12-03 com e sem as mudanças do dia); tornar a espera mais robusta.
