@@ -31,7 +31,8 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   datas de 2027 e IPCA de 11/12 como "a confirmar" (vieram de resumos de busca). Revisão: 1 grave e 2 menores corrigidos.
 
 ## Em andamento
-- Nada.
+- **v2.4.0 — alerta de cripto ±5% em 24 h** (ideia C do Radar, aprovada em 2026-12-03): no branch de trabalho,
+  `npm test` 36/36 e e2e 41/41; falta o OK do dono para publicar.
 
 ## Backlog
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
@@ -47,5 +48,5 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
   próxima consulta ao SGS; (3) o e2e não cobre `#focus-grid` nem o "vigente até"; (4) o `<br>` deixa o cartão da Selic
   mais alto que os vizinhos.
 - Agenda: acrescentar as datas do IBGE de 2027 (IPCA e IPCA-15) quando o calendário sair; trocar `a-confirmar` por `prevista` depois de conferir na fonte.
-- Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B) e alerta de cripto ±5% em 24 h (C).
+- Ideias do Radar ainda não aprovadas: cartão do IPCA-15 (B).
 - Agenda (revisão, menores): o Fed de 2027 tem só 7 decisões na lista (sem dezembro), conferir na fonte; evento do dia segue "hoje" depois do comunicado (poderia virar "já saiu"); sem link para a fonte na tela.

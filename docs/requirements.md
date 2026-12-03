@@ -30,6 +30,11 @@ Contrato do produto. Atualize sempre que um requisito mudar ou for descoberto (c
   oficial). Nada de data inventada: calendário ainda não publicado (ex.: IBGE de 2027) não entra. Quando faltam
   menos de 60 dias para a última data cadastrada, o selo avisa "precisa de atualização" (a revisão semanal confere).
 
+- (2026-12-03) Alerta de movimento grande no cripto: aviso no topo do canteiro "Criptomoedas" quando uma cripto
+  sobe ou cai 5% ou mais em 24 h (`AtlasIndicators.bigMoves`, testado no Node). Só com cotação **ao vivo** e variação
+  de 24 h (Binance ou CoinGecko); snapshot ("dia (UTC)") e dado antigo não disparam. Mostra fonte e horário e diz que
+  não é sinal de compra nem de venda. Só aparece com o Atlas aberto (sem notificação no celular: exigiria servidor).
+
 ## Indicadores
 - EMA: semente = SMA dos `n` primeiros; k = 2/(n+1). RSI: Wilder (média simples inicial, depois
   suavização). Calcular no histórico completo e só depois recortar o período exibido.

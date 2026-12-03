@@ -47,6 +47,12 @@ async function waitLoaded(page) {
   const macro = await page.$$eval('#macro .m', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
   check('1. Selic, CDI e IPCA exibidos', macro.length >= 4, macro.join(' | '));
   const agenda = await page.$$eval('#agenda-list .ev', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  const alertState = await page.evaluate(() => {
+    const el = document.querySelector('#crypto-alert');
+    const moves = window.AtlasIndicators.bigMoves(Object.values(window.Atlas.data.model().assets), 5);
+    return { hidden: el.hidden, text: el.textContent.replace(/\s+/g, ' ').trim(), n: moves.length };
+  });
+  check('1d. Alerta de cripto ±5% coerente com as cotações ao vivo', alertState.n === 0 ? alertState.hidden : (!alertState.hidden && /em 24 h/.test(alertState.text) && /Não é sinal/.test(alertState.text)), alertState.n ? alertState.text : 'sem movimento grande agora');
   check('1c. Agenda mostra as próximas datas com fonte', agenda.length >= 1 && agenda.every((t) => /\d{2}\/\d{2}/.test(t) && /(Banco Central|Federal Reserve|IBGE)/.test(t)), agenda.slice(0, 3).join(' | '));
   const sources = await page.evaluate(() => Object.fromEntries(Object.entries(Atlas.data.SOURCES).map(([k, s]) => [k, s.ok === null ? 'não consultada' : s.ok ? 'ok' : 'falha: ' + s.error])));
   console.log('      fontes:', JSON.stringify(sources));
