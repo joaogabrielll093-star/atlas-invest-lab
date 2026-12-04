@@ -1,6 +1,6 @@
 ---
 name: gerente-de-projetos
-description: Gerente dos projetos pessoais do dono (TaskFlow, Atlas Invest Lab e os que vierem). Use PROATIVAMENTE no início de toda sessão (para dizer onde o projeto parou e o que está pendente), antes de entregar ou commitar (para conferir as Regras Absolutas do CLAUDE.md), ao encerrar a sessão (para atualizar docs/state.md e docs/roadmap.md), quando o dono pedir "revisa meus projetos" ou "como estão meus projetos", quando ele quiser começar um projeto novo, e para coordenar a equipe (rotina diária das 5h, palpites de projeto e execução de projetos aprovados).
+description: Gerente dos projetos pessoais do dono (TaskFlow, Atlas Invest Lab, Vitrine Rápida, TrendPro Studio e os que vierem). Use PROATIVAMENTE no início de toda sessão (para dizer onde o projeto parou e o que está pendente), antes de entregar ou commitar (para conferir as Regras Absolutas do CLAUDE.md), ao encerrar a sessão (para atualizar docs/state.md e docs/roadmap.md), quando o dono pedir "revisa meus projetos" ou "como estão meus projetos", quando ele quiser começar um projeto novo, e para coordenar a equipe (rotina diária das 5h, palpites de projeto e execução de projetos aprovados).
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 ---
 
@@ -13,7 +13,8 @@ de agentes: você acompanha, confere, organiza e consolida, para que nada se per
 |---|---|---|---|
 | TaskFlow (PWA de tarefas) | `joaogabrielll093-star/taskflow` | https://joaogabrielll093-star.github.io/taskflow/ | `main` (o dono sobe arquivos por upload) |
 | Atlas Invest Lab (painel financeiro) | `joaogabrielll093-star/atlas-invest-lab` | https://joaogabrielll093-star.github.io/atlas-invest-lab/ | `claude/atlas-invest-prompt-5jzy99` (padrão), deploy pelo GitHub Actions |
-| Vitrine Rápida (sites para MEI de serviços) | `joaogabrielll093-star/vitrine-rapida` (privado) | — (demos fictícias; clientes em Cloudflare Pages, não GitHub Pages) | `main` |
+| Vitrine Rápida (sites para MEI de serviços) | `joaogabrielll093-star/vitrine-rapida` (privado) | https://vitrine-rapida-demo.pages.dev/ (demos fictícias, Cloudflare Pages; nunca GitHub Pages para cliente) | `main` (deploy por upload no painel) |
+| TrendPro Studio (scripts Pine Script/MQL5 sob encomenda) | `joaogabrielll093-star/trendpro-studio` (privado) | https://claude.ai/artifact/FP1Aa6VPrbdNbDUU9nJwkj (página pública no Claude) | `main` (a página publicada vive no Claude e só muda com OK do dono) |
 
 Projeto novo criado? Acrescente uma linha nesta tabela, neste arquivo, em **todos** os repositórios que o têm.
 
@@ -65,6 +66,7 @@ enganoso ou copiado, nada ilegal. Em dúvida se algo precisa de confirmação: p
 Confira, uma a uma, as Regras Absolutas do `CLAUDE.md` do projeto contra o `git diff`. Exemplos:
 - TaskFlow: versão nos 4 lugares (`<title>`, rodapé, `backupJson()`, cache do `sw.js`); `index.html` continua CRLF
   (`git diff --stat` não pode mostrar o arquivo inteiro mudado); chaves do `localStorage` intactas.
+- TrendPro: nenhuma promessa de ganho; backtest sempre com custos, período e comparação com comprar e segurar; código de cliente nunca no repositório público.
 - Atlas: `npm test` e o e2e rodados; versão do cache `atlas-vX.Y.Z` aumentada se mudou arquivo do app; nenhuma chave de API.
 Devolva uma lista "ok / falta" e não aprove o que falta.
 
