@@ -38,6 +38,7 @@ Histórico do que está implementado e estável. Nunca apagar; só acrescentar.
 - Nada.
 
 ## Backlog
+- (Radar 10/12/2026) Tentar de novo quando o BCB recusar (SGS deu 400 de madrugada e respondeu horas depois); fonte reserva de cripto quando o CoinGecko der 429 (Binance é bloqueada em algumas regiões), com o horário do último dado válido; mostrar a data da última mudança da Selic pelo histórico da SGS 432 (a série é preenchida para a frente)
 - (Radar 07/12/2026) Contar quantos pregões seguidos a PTAX sobe ou cai, pela lista de datas do SGS (feriado não quebra a sequência)
 - (Radar 07/12/2026) Marcar o Focus como "defasado" quando a última `Data` da Olinda tiver mais de 7 dias; na Olinda, `$filter` com `or` dá erro 400: consultar um indicador por vez
 - Ler o `DESIGN.md` com o usuário e ajustar nomes e descrições (o documentador não pôde fazer perguntas).
